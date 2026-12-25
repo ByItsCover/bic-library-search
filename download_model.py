@@ -142,7 +142,7 @@ def download(
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        raise ValueError("Destination is missing")
+        raise ValueError("Destination is missing.")
 
     clip_destination = Path(sys.argv[1]) / "clip_models"
     clip_filename = "open_clip_model.safetensors"

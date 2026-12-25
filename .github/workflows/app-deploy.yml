@@ -47,7 +47,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Docker Build
-        run: docker build --pull -t ${{ secrets.AWS_ACCOUNT }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com/${{ env.AWS_ECR_REPO }} .
+        run: docker build --pull --provenance=false -t ${{ secrets.AWS_ACCOUNT }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com/${{ env.AWS_ECR_REPO }} .
 
       - name: Configure AWS Credentials for github actions
         uses: aws-actions/configure-aws-credentials@v6
