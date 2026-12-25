@@ -2,7 +2,6 @@
 torch
 torchvision
 open_clip_torch
-gliner
 transformers
 onnxruntime
 onnxscript
