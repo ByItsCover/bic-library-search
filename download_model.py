@@ -144,8 +144,7 @@ if __name__ == "__main__":
     if len(sys.argv) < 2:
         raise ValueError("Destination is missing")
 
-    ROOT = Path(__file__).resolve().parents[1]
-    clip_destination = ROOT / sys.argv[1] / "clip_models"
+    clip_destination = Path(sys.argv[1]) / "clip_models"
     clip_filename = "open_clip_model.safetensors"
     clip_model_name = "ViT-B-32"
     hf_download(
