@@ -22,34 +22,17 @@ const loadApolloClient = async (uri: string, secretPromise: Promise<string | Uin
     });
 }
 
-const keywordSearch = async (nerPairsPromise: Promise<NerResult[]>, hardcoverClientPromise: Promise<ApolloClient>) => {
-    const nerPairs = await nerPairsPromise;
+const keywordSearch = async (text: string, hardcoverClientPromise: Promise<ApolloClient>) => {
     let keywordRes: CoverResult[] = [];
-    if (nerPairs.length === 0) {
-        return keywordRes;
-    }
-
-    const nerDetails = nerPairs.reduce((acc, result) => {
-        acc.keyword_query += result.text + " ";
-        acc.hasAuthors ||= result.label === "Author_Name";
-        acc.hasTitles ||= result.label === "Book_Title_Only";
-        return acc;
-    }, {
-        keyword_query: "",
-        hasAuthors: false,
-        hasTitles: false,
-    });
-    const rawWeights = [nerDetails.hasTitles ? 5 : 1, nerDetails.hasTitles ? 3 : 1, nerDetails.hasAuthors ? 5 : 1, 1];
-    const fieldWeights = rawWeights.join(",");
     const GET_KEYWORD_RESULTS: TypedDocumentNode<TitleAuthorSearch, TitleAuthorSearchVariables> = gql`
         query TitleAuthorSearch {
             search(
-                query: "${nerDetails.keyword_query}",
+                query: "${text}",
                 query_type: "Book",
                 per_page: ${constants.keyword_query_limit},
                 page: 1,
                 fields: "title,series_names,author_names,alternative_titles",
-                weights: "${fieldWeights}",
+                weights: "5,3,1,1",
                 typos: "5,5,5,5"
             ) {
                 ids
