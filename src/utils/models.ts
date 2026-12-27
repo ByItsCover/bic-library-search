@@ -1,10 +1,8 @@
 import { InferenceSession, Tensor } from "onnxruntime-node";
 import { Tokenizer } from "@huggingface/tokenizers";
 import { readFile } from "fs/promises";
-import { SpanModel } from "./gliner/model";
 import { ClipTokenizer } from "./clip/tokenizer";
-import { NerResult} from "../types";
-import { constants, NER_QUERY_LABELS, NER_SEARCH_LABELS } from "../constants";
+import { constants } from "../constants";
 
 
 const loadTokenizer = async (mainPath: string, configPath: string): Promise<[Tokenizer, any]> => {
@@ -32,20 +30,4 @@ const embedText = async (
     return Array.prototype.slice.call(embedRes["embeddings"].data);
 };
 
-const extractNER = async (text: string, glinerModelTask: Promise<SpanModel>) => {
-    const glinerModel = await glinerModelTask;
-    const nerRes = await glinerModel.inference(
-        [text],
-        NER_QUERY_LABELS
-    );
-
-    const nerResults: NerResult[] = nerRes[0].filter(res => NER_SEARCH_LABELS.includes(res.label))
-        .map((res) => ({
-            label: res.label,
-            text: res.spanText,
-            score: res.score,
-        }));
-    return nerResults;
-};
-
-export { loadTokenizer, embedText, extractNER };
+export { loadTokenizer, embedText };

@@ -9,7 +9,7 @@ import { modelMiddleware, lanceMiddleware, customAuthMiddleware, hardcoverMiddle
 
 const app = new Router();
 
-app.get('/search/health', health);
+app.get('/search/health', [modelMiddleware, lanceMiddleware], health);
 app.post('/search', [modelMiddleware, lanceMiddleware, customAuthMiddleware, hardcoverMiddleware, s3Middleware, collectGarbage], search);
 
 export const handler = async (event: APIGatewayEvent, context: Context): Promise<APIGatewayProxyResult> => {
