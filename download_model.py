@@ -8,6 +8,7 @@ from transformers import CLIPTokenizer
 
 import torch
 import open_clip
+import onnxruntime as ort
 
 
 def hf_download(destination: Path, repo_id: str, filenames: list[str]):
@@ -36,6 +37,7 @@ def download(
         "onnx_model_shapes_path": destination / "clip_shapes.onnx",
         "quant_pre_model_path": destination / "clip_pre_quantized.onnx",
         "quant_model_path": destination / "clip_quantized.onnx",
+        "optimized_model_path": destination / "clip_optimized.onnx",
         "preprocess_path": destination / "preprocess.onnx"
     }
 
@@ -130,15 +132,30 @@ def download(
                   )
 
 
+    print("Optimizing onnx model...")
+
+    sess_options = ort.SessionOptions()
+
+    # Set graph optimization level
+    sess_options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_EXTENDED
+
+    # To enable model serialization after graph optimization set this
+    sess_options.optimized_model_filepath = str(clip_paths["optimized_model_path"])
+
+    session = ort.InferenceSession(clip_paths["onnx_model_path"], sess_options)
+
+
     if clean_cache:
         print("Cleaning up...")
         clip_paths["pretrained_path"].unlink()
 
     clip_paths["onnx_model_data_path"].unlink(missing_ok=True)
+    clip_paths["onnx_model_path"].unlink()
 
 
     #print(f"Model {clip_script_state["pretrained_path"]} quantized to {destination}/")
-    print(f"Model {clip_paths["pretrained_path"]} onnx exported to {destination}/")
+    #print(f"Model {clip_paths["pretrained_path"]} onnx exported to {destination}/")
+    print(f"Model {clip_paths["pretrained_path"]} onnx optimized to {destination}/")
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:

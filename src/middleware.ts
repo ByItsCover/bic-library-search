@@ -16,7 +16,7 @@ import logger from "./logger";
 
 const modelMiddleware: Middleware = async ({ reqCtx, next }) => {
     const clipDir = path.join(process.env.ROOT_DIR ?? ".", "clip_model");
-    const clipPath = path.join(clipDir, "clip_text.onnx");
+    const clipPath = path.join(clipDir, "clip_optimized.onnx");
 
     const clipTokenizerPromise = loadClipTokenizer(
         path.join(clipDir, "tokenizer.json"),
@@ -27,7 +27,7 @@ const modelMiddleware: Middleware = async ({ reqCtx, next }) => {
         clipPath,
         {
             executionProviders: ['cpu'],
-            graphOptimizationLevel: 'basic',
+            graphOptimizationLevel: 'disabled',
             interOpNumThreads: 1,
             intraOpNumThreads: 1,
             enableCpuMemArena: false,
